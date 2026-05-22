@@ -1,0 +1,10 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# MLflow tracking
+mlruns/
+
+# Virtual environments (if you make one later)
+venv/
+env/
