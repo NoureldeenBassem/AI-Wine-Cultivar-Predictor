@@ -304,14 +304,26 @@ with tab3:
             scaler  = pipe.named_steps["scaler"]
             X_tr_sc = pd.DataFrame(scaler.transform(X_tr), columns=feat_names)
 
+            # 1. Initialize the Explainer
             explainer = shap.TreeExplainer(model)
+            
+            # 2. Compute SHAP values
             shap_vals = explainer.shap_values(X_tr_sc)
             
-            # SHAP 0.51.0+ compatibility fix
-            if isinstance(shap_vals, np.ndarray) and len(shap_vals.shape) == 3:
-                sv0 = shap_vals[:, :, 0]  # Grab all samples, all features, for Class 0
+            # 3. Bulletproof extraction for Class 0
+            if isinstance(shap_vals, list):
+                # Older SHAP version: List of arrays
+                sv0 = shap_vals[0]
             else:
-                sv0 = shap_vals[0]        # Fallback for older SHAP versions
+                # Newer SHAP versions: Can be an array or an Explanation object
+                if hasattr(shap_vals, "values"):
+                    shap_vals = shap_vals.values
+                
+                # Check if it's 3D (samples, features, classes)
+                if len(shap_vals.shape) == 3:
+                    sv0 = shap_vals[:, :, 0] # Extract Class 0
+                else:
+                    sv0 = shap_vals        # Fallback for older SHAP versions
 
         lcol, rcol = st.columns(2)
 
